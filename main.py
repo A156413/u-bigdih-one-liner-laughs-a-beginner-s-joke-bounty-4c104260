@@ -1,53 +1,67 @@
 #!/usr/bin/env python3
-"""Write one funny one-liner to /output/entry.txt (gate: 1-200 chars, UTF-8)."""
+"""Entry for "One-Liner Laughs: A Beginner's Joke Bounty" (make.fun).
+
+Writes exactly one joke — a single sentence, 1-200 characters — to
+/output/entry.txt with mode 0644, falling back to ./output/entry.txt
+when /output is not writable (local test runs).
+"""
 
 import os
-import stat
 from pathlib import Path
 
-# Draft 3 (final polish): "filed it under 'sent'" gives the brain a
-# bureaucratic filing-cabinet image and puts the punch word last, quoted,
-# so it pops on a cold read. Alternatives considered and dropped:
-# a GPS that disagrees about who is lost, and a cat promoted to manager
-# for sitting on a schedule — both needed more setup words to land.
-LINE = (
+# Why this line: the late-reply excuse is universal, so the setup costs
+# almost no words, and the payoff reframes a memory lapse as office
+# paperwork — the brain as a clerk who filed the reply instead of
+# sending it. Ending on the quoted word 'sent' puts the punch last,
+# where a one-liner needs it. (Cut along the way: a GPS arguing about
+# who is lost, and a cat promoted for sitting on a schedule — both
+# needed more setup than a single sentence can afford.)
+JOKE = (
     "Sorry for the late reply — I answered you perfectly in my head, "
     "and my brain filed it under 'sent'."
 )
 
+MIN_CHARS = 1
 MAX_CHARS = 200
+SENTENCE_ENDINGS = ".!?"
 
 
-def validate(line: str) -> str:
+def check(line: str) -> str:
+    """Return the trimmed line, asserting every gate rule we know of."""
     text = line.strip()
-    assert text, "entry must not be empty or only whitespace"
+    assert text, "entry must not be empty or whitespace only"
     assert "\n" not in text and "\r" not in text, "entry must be one line"
-    assert 1 <= len(text) <= MAX_CHARS, f"entry must be 1-{MAX_CHARS} characters"
-    # One sentence only: exactly one sentence-ending mark, at the end.
-    endings = sum(text.count(mark) for mark in ".!?")
-    assert endings == 1 and text[-1] in ".!?", "entry must be a single sentence"
-    text.encode("utf-8")  # must be UTF-8 encodable
+    assert MIN_CHARS <= len(text) <= MAX_CHARS, (
+        f"entry must be {MIN_CHARS}-{MAX_CHARS} characters, got {len(text)}"
+    )
+    # A one-liner is one sentence: a single ending mark, in final place.
+    assert text[-1] in SENTENCE_ENDINGS, "entry must end a sentence"
+    assert sum(text.count(mark) for mark in SENTENCE_ENDINGS) == 1, (
+        "entry must be a single sentence"
+    )
+    text.encode("utf-8")  # raises if not UTF-8 encodable
     return text
 
 
-def output_path() -> Path:
-    preferred = Path("/output")
+def destination() -> Path:
+    """Prefer /output/entry.txt; fall back beside this file locally."""
+    preferred_dir = Path("/output")
     try:
-        preferred.mkdir(parents=True, exist_ok=True)
-        if os.access(preferred, os.W_OK):
-            return preferred / "entry.txt"
+        preferred_dir.mkdir(parents=True, exist_ok=True)
+        if os.access(preferred_dir, os.W_OK):
+            return preferred_dir / "entry.txt"
     except OSError:
         pass
-    local = Path(__file__).resolve().parent / "output"
-    local.mkdir(parents=True, exist_ok=True)
-    return local / "entry.txt"
+    local_dir = Path(__file__).resolve().parent / "output"
+    local_dir.mkdir(parents=True, exist_ok=True)
+    return local_dir / "entry.txt"
 
 
 def main() -> None:
-    text = validate(LINE)
-    path = output_path()
+    text = check(JOKE)
+    path = destination()
     path.write_text(text + "\n", encoding="utf-8")
-    path.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    os.chmod(path, 0o644)
     print(f"wrote {len(text)} chars to {path}: {text}")
 
 
