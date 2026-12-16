@@ -2,9 +2,9 @@
 """Emit a single sleep-tracker joke for the make.fun entry file.
 
 The setup borrows the blunt morning verdict every smartwatch owner
-knows; the turn accuses the watch of bad manners for having spent
-the whole night watching, which flips a health report into a tiny
-social complaint and lands the laugh on the final words.
+knows; the turn blames the watch itself, whose glow kept checking
+on the sleeper all night, so the health report becomes an accusation
+against the very gadget that ruined the sleep it is grading.
 """
 
 import os
@@ -13,7 +13,10 @@ from pathlib import Path
 
 # Two halves, joined once: a familiar notification, then the twist.
 MORNING_VERDICT = "My smartwatch told me I slept terribly"
-POLITE_COMPLAINT = "which is rude for something that watched me all night"
+POLITE_COMPLAINT = (
+    "which is rich coming from the thing that kept lighting up "
+    "to check on me all night"
+)
 LINE = f"{MORNING_VERDICT}, {POLITE_COMPLAINT}."
 
 DESTINATION = Path("/output/entry.txt")
